@@ -18,10 +18,12 @@ from active_project_health import (
     assess_portfolio, assess_project, load_settings, red_line_days, window_days,
 )
 
-# Matches config/audit_criteria.yaml v3.0.0, pinned so these known answers stay fixed
+# Matches config/audit_criteria.yaml v3.1.0, pinned so these known answers stay fixed
 SETTINGS = {
     "window": {"pct": 0.25, "min_days": 3, "max_days": 28},
     "red_line": {"pct": 0.10, "min_days": 1},
+    "expense_burn": "project_average",
+    "pending_co_as_budget": False,
 }
 AS_OF = "2026-03-01"
 START = "2025-12-21"

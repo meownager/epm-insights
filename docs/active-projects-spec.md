@@ -202,7 +202,7 @@ Cases 9 and 10 add hours to the shared inputs: `approved_hours` 500, `hours_used
 ## Definition of done
 
 - One command produces the portfolio table and run record from sample data.
-- All test cases above pass, plus a **parity test**: configured to mimic the spreadsheet (14-day window for both time and expenses, pending COs counted as budget), v1 reproduces the spreadsheet's runout date to the day for the same export.
+- All test cases above pass, plus a **parity test**: configured to mimic the spreadsheet (14-day window for both time and expenses, pending COs counted as budget), v1 reproduces the spreadsheet's runout date to the day for the same export. Parity settings: `window.fixed_days: 14`, `expense_burn: window`, `pending_co_as_budget: true` (test: `tests/test_active_parity.py`).
 - An Active Projects tab in the dashboard shows the table and chart.
 - Real data stays in `data/real/` and never reaches GitHub.
 
