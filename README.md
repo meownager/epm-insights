@@ -1,5 +1,7 @@
 # epm-insights
 
+[![CI](https://github.com/meownager/epm-insights/actions/workflows/ci.yml/badge.svg)](https://github.com/meownager/epm-insights/actions/workflows/ci.yml)
+
 epm-insights is a project audit and analysis system for Engineering Program/Project Managers. It compares what a project promised (the proposal baseline) against what actually happened, classifies each completed project's health as Green / Yellow / Red, and produces traceable, criteria-driven audit reports — all locally on your machine. No data ever leaves your computer.
 
 ## What It Does

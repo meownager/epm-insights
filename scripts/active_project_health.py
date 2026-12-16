@@ -42,6 +42,8 @@ def load_settings(criteria: dict) -> dict:
 def window_days(planned_duration: int, settings: dict) -> int:
     """Recent-spend window: a share of planned duration, in whole days, clamped."""
     w = settings["window"]
+    if w.get("fixed_days"):
+        return int(w["fixed_days"])
     days = math.floor(w["pct"] * planned_duration + 0.5)
     return int(min(max(days, w["min_days"]), w["max_days"]))
 
@@ -134,20 +136,25 @@ def assess_project(project: dict, transactions: pd.DataFrame,
     exp_tx = tx[tx["kind"] == "expense"]
     time_in_window = float(_between(time_tx, win_start, as_of)["amount"].sum())
     out["spent_to_date"] = float(time_tx["amount"].sum() + exp_tx["amount"].sum())
-    out["remaining"] = out["approved_budget"] - out["spent_to_date"]
+    pending_as_budget = bool(settings.get("pending_co_as_budget", False))
+    out["budget_basis"] = out["approved_budget"] + (out["pending_co"] if pending_as_budget else 0.0)
+    out["remaining"] = out["budget_basis"] - out["spent_to_date"]
     out["time_burn_wk"] = time_in_window / (win_eff / 7)
-    # expenses averaged over the whole project: travel comes in bursts
-    out["expense_burn_wk"] = float(exp_tx["amount"].sum()) / max(elapsed / 7, 1)
+    if settings.get("expense_burn", "project_average") == "window":
+        out["expense_burn_wk"] = float(_between(exp_tx, win_start, as_of)["amount"].sum()) / (win_eff / 7)
+    else:
+        # expenses averaged over the whole project: travel comes in bursts
+        out["expense_burn_wk"] = float(exp_tx["amount"].sum()) / max(elapsed / 7, 1)
     out["weekly_burn"] = out["time_burn_wk"] + out["expense_burn_wk"]
     out["runout_date"] = runout_date(as_of, out["remaining"], out["weekly_burn"])
     out["days_early"] = (planned_end - out["runout_date"]).days if out["runout_date"] else None
     weeks_to_end = max((planned_end - as_of).days, 0) / 7
     out["spend_at_planned_end"] = out["spent_to_date"] + out["weekly_burn"] * weeks_to_end
-    out["variance_at_planned_end"] = out["approved_budget"] - out["spend_at_planned_end"]
+    out["variance_at_planned_end"] = out["budget_basis"] - out["spend_at_planned_end"]
     out["runout_if_pending_approved"] = (
         runout_date(as_of, out["remaining"] + out["pending_co"], out["weekly_burn"])
-        if out["pending_co"] > 0 else None)
-    out["burn_index"] = (out["spent_to_date"] / out["approved_budget"]) / (elapsed / duration) \
+        if out["pending_co"] > 0 and not pending_as_budget else None)
+    out["burn_index"] = (out["spent_to_date"] / out["budget_basis"]) / (elapsed / duration) \
         if duration > 0 else None
     budget_status, budget_reason = classify(
         out["remaining"], out["weekly_burn"], out["runout_date"], planned_end, as_of, red)

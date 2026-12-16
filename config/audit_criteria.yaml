@@ -3,9 +3,9 @@
 # and record a reason. The audit engine reads this file at runtime — thresholds
 # are never hardcoded in source.
 
-version: "3.0.0"
-effective_date: "2026-10-26"
-change_reason: "Add active_projects section for the live burn-rate audit (docs/active-projects-spec.md). Window and Red line scale with planned duration so short projects and CO projects are judged fairly. Starting values, to calibrate against closed projects."
+version: "3.1.0"
+effective_date: "2026-12-16"
+change_reason: "Make active_projects expense burn and pending-CO handling explicit settings (defaults unchanged) so the spreadsheet parity configuration in the spec can be expressed and tested."
 
 completed_projects:
   # Projects in these states are eligible for the completed-project audit slice.
@@ -52,3 +52,9 @@ active_projects:
   red_line:
     pct: 0.10
     min_days: 1
+  # Expenses burn: project_average (whole-project average; travel comes in
+  # bursts) or window (same recent window as time).
+  expense_burn: project_average
+  # Count unapproved change orders as budget. false: shown only as
+  # runout_if_pending_approved.
+  pending_co_as_budget: false
